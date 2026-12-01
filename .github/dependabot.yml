@@ -19,6 +19,10 @@ updates:
       - dependency-name: 'jest'
       - dependency-name: '@types/jest'
       - dependency-name: 'eslint-config-expo'
+      # eslint-config-expo 58 bundles an eslint-plugin-react that crashes on ESLint 10
+      # (context.getFilename was removed), and `expo lint` installs ESLint 9.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'typescript'
       - dependency-name: '@types/react'
       # react-native-purchases 12 installs only through Swift Package Manager on iOS, which
