@@ -76,6 +76,27 @@ export async function fetchCurrentOffering(): Promise<PurchasesOffering> {
   return offerings.current;
 }
 
+export async function fetchCustomerInfo(): Promise<CustomerInfo> {
+  assertPurchasesConfigured();
+  return Purchases.getCustomerInfo();
+}
+
+export async function fetchIsAnonymous(): Promise<boolean> {
+  assertPurchasesConfigured();
+  return Purchases.isAnonymous();
+}
+
+export async function logInUser(appUserID: string): Promise<CustomerInfo> {
+  assertPurchasesConfigured();
+  const { customerInfo } = await Purchases.logIn(appUserID);
+  return customerInfo;
+}
+
+export async function logOutUser(): Promise<CustomerInfo> {
+  assertPurchasesConfigured();
+  return Purchases.logOut();
+}
+
 export async function purchase(aPackage: PurchasesPackage): Promise<CustomerInfo> {
   assertPurchasesConfigured();
   const { customerInfo } = await Purchases.purchasePackage(aPackage);

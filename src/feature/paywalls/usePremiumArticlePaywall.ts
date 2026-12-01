@@ -1,11 +1,15 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
-import Purchases from 'react-native-purchases';
 import RevenueCatUI from 'react-native-purchases-ui';
 
 import { useEntitlement } from '../../core/data/EntitlementProvider';
-import { assertPurchasesConfigured, errorMessage, hasPremium } from '../../core/data/purchases';
+import {
+  assertPurchasesConfigured,
+  errorMessage,
+  fetchCustomerInfo,
+  hasPremium,
+} from '../../core/data/purchases';
 import type { Article } from '../../core/model/article';
 import type { RootNavigation } from '../../core/navigation/routes';
 
@@ -25,7 +29,7 @@ import type { RootNavigation } from '../../core/navigation/routes';
 export async function presentPremiumPaywall(): Promise<boolean> {
   assertPurchasesConfigured();
   await RevenueCatUI.presentPaywall();
-  return hasPremium(await Purchases.getCustomerInfo());
+  return hasPremium(await fetchCustomerInfo());
 }
 
 /** Shows the premium paywall and opens the tapped article once it is unlocked. */

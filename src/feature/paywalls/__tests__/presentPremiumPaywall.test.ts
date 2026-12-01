@@ -1,6 +1,6 @@
-import Purchases from 'react-native-purchases';
 import RevenueCatUI, { PAYWALL_RESULT } from 'react-native-purchases-ui';
 
+import { fetchCustomerInfo } from '../../../core/data/purchases';
 import { presentPremiumPaywall } from '../usePremiumArticlePaywall';
 
 jest.mock('react-native-purchases-ui', () => ({
@@ -16,13 +16,14 @@ jest.mock('react-native-purchases-ui', () => ({
 }));
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
-  default: { getCustomerInfo: jest.fn() },
+  default: {},
   LOG_LEVEL: { DEBUG: 'DEBUG' },
   PURCHASES_ERROR_CODE: { PURCHASE_CANCELLED_ERROR: '1' },
 }));
 jest.mock('../../../core/data/purchases', () => ({
   ...jest.requireActual('../../../core/data/purchases'),
   assertPurchasesConfigured: jest.fn(),
+  fetchCustomerInfo: jest.fn(),
 }));
 
 function customerInfo(premiumActive: boolean) {
@@ -32,7 +33,7 @@ function customerInfo(premiumActive: boolean) {
 
 function givenPaywall(result: PAYWALL_RESULT, premiumActive: boolean) {
   jest.mocked(RevenueCatUI.presentPaywall).mockResolvedValue(result);
-  jest.mocked(Purchases.getCustomerInfo).mockResolvedValue(customerInfo(premiumActive) as never);
+  jest.mocked(fetchCustomerInfo).mockResolvedValue(customerInfo(premiumActive) as never);
 }
 
 it('unlocks after a purchase', async () => {

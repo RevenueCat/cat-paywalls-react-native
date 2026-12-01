@@ -128,27 +128,15 @@ To set one up in the RevenueCat dashboard:
 
 ## 🏛️ Architecture
 
-The `src` folder mirrors the module split of the Compose, SwiftUI and KMP samples:
+The `src` folder mirrors the module split of the Compose, SwiftUI and KMP samples, with `App.tsx` and `RootNavigator.tsx` on top:
 
-```
-src/
-├── App.tsx                  # configures RevenueCat, providers, NavigationContainer
-├── core/
-│   ├── model/               # Article, the access rule and its constants
-│   ├── network/             # the article feed
-│   ├── data/                # RevenueCat, entitlement, reading quota, bookmarks, articles
-│   ├── designsystem/        # colors, cards, pills, banners, slide-to-subscribe
-│   └── navigation/          # typed routes and the native stack
-└── feature/
-    ├── home/
-    ├── article/             # article detail and the promo sheet
-    ├── paywalls/            # embedded paywall screen and the presented premium paywall
-    ├── account/             # sign in and the Customer Center
-    ├── subscriptions/
-    └── bookmarks/
-```
+<p align="center">
+<img src="arts/architecture.png" alt="Module dependency graph" />
+</p>
 
-Features depend on `core`, never on each other, except that Home and Bookmarks reuse the premium paywall from `feature/paywalls`. All SDK configuration lives in [`purchases.ts`](src/core/data/purchases.ts), and [`EntitlementProvider`](src/core/data/EntitlementProvider.tsx) keeps one live `CustomerInfo` (an initial read plus the SDK's update listener), so every screen reacts to purchases, restores, logins and logouts without manual refreshes.
+Arrows point from a module to its dependencies. Feature modules use **react-native-purchases-ui** for the paywalls and the Customer Center, and Home and Bookmarks reach the premium paywall through `feature/paywalls`. Every call into the core **react-native-purchases** SDK stays in `core/data`, behind the helpers in [`purchases.ts`](src/core/data/purchases.ts).
+
+State flows down through React context providers in `core/data`; events flow up from the screens. [`EntitlementProvider`](src/core/data/EntitlementProvider.tsx) keeps one live `CustomerInfo` (an initial read plus the SDK's update listener), so every screen reacts to purchases, restores, logins and logouts without manual refreshes.
 
 ## 🤝 Contribution
 
