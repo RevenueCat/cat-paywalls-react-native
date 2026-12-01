@@ -14,7 +14,7 @@ It is a port of the same **"Cat Articles"** demo: read cat articles, with **3 fr
 The purpose of this repository is to demonstrate the following:
 
 - In-app purchases (subscriptions) on iOS and Android via RevenueCat.
-- A **server-driven paywall** built with RevenueCat's Paywall Editor, both embedded (`<RevenueCatUI.Paywall>`) and presented (`RevenueCatUI.presentPaywall()`), plus a custom **slide-to-subscribe** purchase flow.
+- A **server-driven paywall** built with RevenueCat's Paywall Editor, both embedded (`<RevenueCatUI.Paywall>`) and presented (`RevenueCatUI.presentPaywall()`), plus a custom **slide-to-subscribe** purchase flow with the idle, loading, success and error states of RevenueCat's [slide-to-unlock](https://github.com/RevenueCat/slide-to-unlock), built on Reanimated and Gesture Handler.
 - **Exit offers**: a second paywall RevenueCat shows when a user leaves the first one without buying.
 - Checking user **entitlements** with a live `CustomerInfo` listener and gating features accordingly.
 - RevenueCat's **Customer Center** for subscription management.
@@ -54,6 +54,7 @@ This sample pairs with RevenueCat's codelabs. Follow them to set up the stores a
 - [Expo SDK 58](https://docs.expo.dev) with React Native 0.88 and React 19, 100% TypeScript.
 - [RevenueCat `react-native-purchases` and `react-native-purchases-ui`](https://github.com/RevenueCat/react-native-purchases) (`11.1.0`): in-app subscriptions, server-driven paywalls, exit offers and the Customer Center.
 - [React Navigation](https://reactnavigation.org) native stack, with typed routes that mirror the sibling samples.
+- [Reanimated](https://docs.swmansion.com/react-native-reanimated/) and [Gesture Handler](https://docs.swmansion.com/react-native-gesture-handler/) for the slide-to-subscribe control, whose drag and animations run on the UI thread.
 - [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) for cached article covers, [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) for the fading article preview.
 - [AsyncStorage](https://github.com/react-native-async-storage/async-storage) for the reading quota and bookmarks, under the same keys as the sibling samples.
 - [Jest](https://jestjs.io) with `jest-expo` and [React Native Testing Library](https://callstack.github.io/react-native-testing-library/), ESLint (`eslint-config-expo`) and Prettier.
