@@ -1,0 +1,6 @@
+android
+ios
+node_modules
+package-lock.json
+# Issue templates come verbatim from the RevenueCat public-template repository.
+.github/ISSUE_TEMPLATE

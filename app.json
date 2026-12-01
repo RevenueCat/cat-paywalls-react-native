@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Cat Articles",
+    "slug": "cat-paywall-react-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.revenuecat.catpaywalls.reactnative",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.revenuecat.catpaywalls.reactnative",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": ["expo-image", "./plugins/withAndroidSingleTopLaunchMode", "expo-font"]
+  }
+}

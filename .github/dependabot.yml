@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    ignore:
+      # Expo pins the versions of its SDK and the native modules it bundles. Move them together
+      # with `npx expo install expo@latest --fix`, not one by one.
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-screens'
+      - dependency-name: 'react-native-safe-area-context'
+      - dependency-name: '@react-native-async-storage/async-storage'
+      - dependency-name: 'jest-expo'
+      - dependency-name: 'jest'
+      - dependency-name: '@types/jest'
+      - dependency-name: 'eslint-config-expo'
+      - dependency-name: 'typescript'
+      - dependency-name: '@types/react'
+      # react-native-purchases 12 installs only through Swift Package Manager on iOS, which
+      # react-native-screens does not support yet. See the README before moving to 12.
+      - dependency-name: 'react-native-purchases*'
+        update-types: ['version-update:semver-major']
+    groups:
+      revenuecat:
+        patterns: ['react-native-purchases*']
+      dev-dependencies:
+        dependency-type: 'development'
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

@@ -1,2 +1,182 @@
-# public-template
-Template for new public repositories
+<h1 align="center">Cat Paywall React Native</h1>
+
+<p align="center">
+  <a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"/></a>
+  <img alt="Expo SDK" src="https://img.shields.io/badge/Expo%20SDK-58-000020.svg?style=flat"/>
+  <img alt="React Native" src="https://img.shields.io/badge/React%20Native-0.88-61DAFB.svg?style=flat"/>
+  <a href="https://github.com/RevenueCat/cat-paywalls-react-native/actions/workflows/build.yml"><img alt="Build" src="https://github.com/RevenueCat/cat-paywalls-react-native/actions/workflows/build.yml/badge.svg"/></a>
+</p>
+
+🐈 **Cat Paywall React Native** is the React Native counterpart of [Cat Paywall Compose](https://github.com/RevenueCat/cat-paywall-compose) (Android), [Cat Paywall SwiftUI](https://github.com/RevenueCat/cat-paywall-swiftui) (iOS) and [Cat Paywall KMP](https://github.com/RevenueCat/cat-paywall-kmp). It shows you how to build in-app subscriptions and server-driven paywalls for the App Store and Google Play from one TypeScript codebase, using [RevenueCat's React Native SDK (`react-native-purchases`)](https://github.com/RevenueCat/react-native-purchases) on [Expo](https://expo.dev).
+
+It is a port of the same **"Cat Articles"** demo: read cat articles, with **3 free articles per day** for non-subscribers and the `premium` entitlement unlocking unlimited reading, premium-only articles and bookmarks.
+
+The purpose of this repository is to demonstrate the following:
+
+- In-app purchases (subscriptions) on iOS and Android via RevenueCat.
+- A **server-driven paywall** built with RevenueCat's Paywall Editor, both embedded (`<RevenueCatUI.Paywall>`) and presented (`RevenueCatUI.presentPaywall()`), plus a custom **slide-to-subscribe** purchase flow.
+- **Exit offers**: a second paywall RevenueCat shows when a user leaves the first one without buying.
+- Checking user **entitlements** with a live `CustomerInfo` listener and gating features accordingly.
+- RevenueCat's **Customer Center** for subscription management.
+- A modular layout of `core` and `feature` folders that mirrors the sibling samples' modules.
+
+## 📷 Previews
+
+<p align="center">
+<img src="arts/0.png" alt="Home" width="265px"/>
+<img src="arts/1.png" alt="Article" width="265px"/>
+<img src="arts/2.png" alt="Promo sheet" width="265px"/>
+</p>
+
+<p align="center">
+<img src="arts/3.png" alt="Paywall" width="265px"/>
+<img src="arts/4.png" alt="Exit offer" width="265px"/>
+<img src="arts/5.png" alt="Subscriptions" width="265px"/>
+</p>
+
+<a href="https://www.revenuecat.com/docs/getting-started/quickstart?utm_medium=organic&utm_source=github&utm_campaign=advocate">
+<img src="https://github.com/user-attachments/assets/28d587ad-787a-4f67-9e33-2768a631c6e5" align="right" width="12%"/>
+</a>
+
+## 🐈 RevenueCat In-App Purchase SDK
+
+Cat Paywall React Native is built using the [RevenueCat SDK for React Native](https://www.revenuecat.com/docs/getting-started/installation/reactnative?utm_medium=organic&utm_source=github&utm_campaign=advocate) to implement in-app subscriptions and a paywall system on top of StoreKit and Google Play Billing. [RevenueCat](https://www.revenuecat.com?utm_medium=organic&utm_source=github&utm_campaign=advocate) handles first-party purchases, manages customer data, supports A/B testing, and provides source-of-truth analytics across platforms.
+
+## 💻 Codelab
+
+This sample pairs with RevenueCat's codelabs. Follow them to set up the stores and the dashboard, and to learn the SDK end to end:
+
+1. [React Native In-App Purchases & Paywalls](https://revenuecat.github.io/codelabs/react-native.html): integrate the React Native SDK, implement in-app purchases, distinguish paying vs. non-paying users, and build a server-driven paywall screen.
+2. [RevenueCat App Store Integration](https://revenuecat.github.io/codelabs/app-store/index.html) and [RevenueCat Google Play Integration](https://revenuecat.github.io/codelabs/google-play.html#0): configure products in each store, connect them to the RevenueCat dashboard, and understand **Product / Offering / Package / Entitlement**.
+
+## 🛠 Tech Stack & Open Source Libraries
+
+- [Expo SDK 58](https://docs.expo.dev) with React Native 0.88 and React 19, 100% TypeScript.
+- [RevenueCat `react-native-purchases` and `react-native-purchases-ui`](https://github.com/RevenueCat/react-native-purchases) (`11.1.0`): in-app subscriptions, server-driven paywalls, exit offers and the Customer Center.
+- [React Navigation](https://reactnavigation.org) native stack, with typed routes that mirror the sibling samples.
+- [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) for cached article covers, [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) for the fading article preview.
+- [AsyncStorage](https://github.com/react-native-async-storage/async-storage) for the reading quota and bookmarks, under the same keys as the sibling samples.
+- [Jest](https://jestjs.io) with `jest-expo` and [React Native Testing Library](https://callstack.github.io/react-native-testing-library/), ESLint (`eslint-config-expo`) and Prettier.
+
+## 🔨 How to Build This Project
+
+You need Node.js 22.13+ or 24.3+, Xcode 26.4+ with CocoaPods for iOS, and Android Studio with JDK 17+ for Android.
+
+1. Configure your RevenueCat dashboard and store products by following the codelabs above. Then create an [Offering](https://www.revenuecat.com/docs/offerings/overview?utm_medium=organic&utm_source=github&utm_campaign=advocate) with a [Paywall](https://www.revenuecat.com/docs/tools/paywalls?utm_medium=organic&utm_source=github&utm_campaign=advocate), and attach your products to an entitlement named `premium`.
+
+2. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. In the **API Keys** tab of your RevenueCat dashboard, copy the public SDK keys and put them in a `.env.local` file (gitignored):
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   ```bash
+   EXPO_PUBLIC_REVENUECAT_IOS_API_KEY=appl_...
+   EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY=goog_...
+   ```
+
+   A [Test Store](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store?utm_medium=organic&utm_source=github&utm_campaign=advocate) key (`test_...`) works on both platforms while you develop, without any store setup. Test Store keys only run in debug builds.
+
+4. Change `ios.bundleIdentifier` and `android.package` in [`app.json`](app.json) to match the apps you configured in your RevenueCat dashboard.
+
+5. Build and run a [development build](https://docs.expo.dev/develop/development-builds/introduction/) on a simulator, emulator or device:
+
+   ```bash
+   npx expo run:ios
+   npx expo run:android
+   ```
+
+   The `ios` and `android` folders are generated by `npx expo prebuild` and are not committed. Configure native settings through [`app.json`](app.json) and [config plugins](plugins) instead.
+
+> The article feed loads from a public gist, so the app runs without an API key. A red banner names the missing environment variable, and the RevenueCat screens explain what to set, until a key is configured. After you change `.env.local`, restart Metro with `npx expo start --clear`.
+
+## 💎 Premium-only Articles
+
+Some articles are reserved for subscribers. The flag comes from the article feed itself: the pinned gist revision marks three articles with `"premium": true`, and every other article omits the key, which decodes as `false` (see [`article.ts`](src/core/model/article.ts)).
+
+One pure function, [`resolveArticleAccess`](src/core/model/articleAccess.ts), decides what tapping an article does, in this order:
+
+1. The `premium` entitlement is active: open the article.
+2. The article is premium: show the premium paywall. The daily quota of 3 free articles never gates premium articles.
+3. The daily free quota is spent: open the paywall screen.
+4. Otherwise: open the article.
+
+The home grid applies the full rule. Bookmarks only apply the premium part, so a lapsed subscriber tapping a bookmarked premium article gets the premium paywall. Premium articles show a **Premium** pill, with a lock while the user is not subscribed. Bookmarking itself is a premium feature.
+
+The premium paywall lives in [`usePremiumArticlePaywall`](src/feature/paywalls/usePremiumArticlePaywall.ts), shared by Home and Bookmarks. It presents the current offering with `RevenueCatUI.presentPaywall()`. When a purchase or restore activates `premium`, the tapped article opens once the paywall is gone; closing it without buying keeps the user where they were.
+
+## 🚪 Exit Offers
+
+An exit offer is a second paywall that RevenueCat shows when a user closes your paywall without purchasing, for example with a discount. The premium paywall uses `RevenueCatUI.presentPaywall()`, the presentation API that supports exit offers on both iOS and Android. The SDK shows the exit offer by itself, so the app needs no extra code, and the promise resolves with the exit offer's result: a purchase made from the exit offer unlocks the article just like one made from the main paywall.
+
+The daily-limit paywall screen embeds `<RevenueCatUI.Paywall>` under the slide-to-subscribe control, and embedded paywalls do not show exit offers.
+
+To set one up in the RevenueCat dashboard:
+
+1. Create a second Offering for the exit offer and [give it its own paywall](https://www.revenuecat.com/docs/tools/paywalls/creating-paywalls?utm_medium=organic&utm_source=github&utm_campaign=advocate).
+2. Open the main paywall (the one attached to your current Offering), go to its **Paywall settings**, and choose the new Offering as the **Exit offer**.
+
+## 📦 Why `react-native-purchases` 11
+
+`react-native-purchases` 12 installs on iOS only through Swift Package Manager, and Expo's Swift Package Manager support requires every native dependency to ship a `Package.swift`. `react-native-screens`, which every React Navigation stack depends on, does not yet, so an Expo prebuild with `experiments.swiftPackageManager` fails. RevenueCat's README recommends version 11 for exactly this case; 11.1.0 bundles the same native SDKs as 12.0.0 (purchases-ios 5.103.2, purchases-android 11.4.3) and installs through CocoaPods. Move to 12 once `react-native-screens` supports Swift Package Manager.
+
+## 🏛️ Architecture
+
+The `src` folder mirrors the module split of the Compose, SwiftUI and KMP samples:
+
+```
+src/
+├── App.tsx                  # configures RevenueCat, providers, NavigationContainer
+├── core/
+│   ├── model/               # Article, the access rule and its constants
+│   ├── network/             # the article feed
+│   ├── data/                # RevenueCat, entitlement, reading quota, bookmarks, articles
+│   ├── designsystem/        # colors, cards, pills, banners, slide-to-subscribe
+│   └── navigation/          # typed routes and the native stack
+└── feature/
+    ├── home/
+    ├── article/             # article detail and the promo sheet
+    ├── paywalls/            # embedded paywall screen and the presented premium paywall
+    ├── account/             # sign in and the Customer Center
+    ├── subscriptions/
+    └── bookmarks/
+```
+
+Features depend on `core`, never on each other, except that Home and Bookmarks reuse the premium paywall from `feature/paywalls`. All SDK configuration lives in [`purchases.ts`](src/core/data/purchases.ts), and [`EntitlementProvider`](src/core/data/EntitlementProvider.tsx) keeps one live `CustomerInfo` (an initial read plus the SDK's update listener), so every screen reacts to purchases, restores, logins and logouts without manual refreshes.
+
+## 🤝 Contribution
+
+Anyone can contribute and improve this project following the [Contributing Guideline](CONTRIBUTING.md).
+
+## 📄 Image Credits
+
+All cat images used in this demo project are copyrighted and belong to [Unsplash](https://unsplash.com/).
+
+## Find this repository useful? 😻
+
+Support it by joining **[stargazers](https://github.com/RevenueCat/cat-paywalls-react-native/stargazers)** for this repository. :star: <br>
+Also, **[follow the main contributor](https://github.com/skydoves)** on GitHub for the next creations! 🤩
+
+# License
+
+```xml
+Copyright (c) 2026 RevenueCat, Inc.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
