@@ -1,115 +1,161 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, PanResponder, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { fixedColors } from '../theme';
+
+/** The same states as RevenueCat's slide-to-unlock component for Compose. */
+export type SlideState = 'idle' | 'loading' | 'success' | 'error';
+
+export type HintTexts = {
+  idle: string;
+  loading: string;
+  /** Falls back to `loading`. */
+  success?: string;
+  /** Falls back to `loading`. */
+  error?: string;
+};
+
+export function hintText(state: SlideState, texts: HintTexts): string {
+  switch (state) {
+    case 'idle':
+      return texts.idle;
+    case 'loading':
+      return texts.loading;
+    case 'success':
+      return texts.success ?? texts.loading;
+    case 'error':
+      return texts.error ?? texts.loading;
+  }
+}
+
+// RevenueCat slide-to-unlock defaults.
+const TRACK_COLOR = '#111111';
+const PROGRESS_COLOR = '#11D483';
+const ERROR_COLOR = '#E53935';
 
 const TRACK_HEIGHT = 60;
 const KNOB_SIZE = 48;
 const TRACK_PADDING = (TRACK_HEIGHT - KNOB_SIZE) / 2;
 const COMPLETE_THRESHOLD = 0.9;
+const SPRING = { damping: 18, stiffness: 220 };
 
 type Props = {
-  label: string;
-  loadingLabel: string;
-  loading: boolean;
-  onComplete: () => void;
+  state: SlideState;
+  hintTexts: HintTexts;
+  onSlideCompleted: () => void;
 };
 
 /**
- * A slide-to-confirm control in the spirit of RevenueCat's slide-to-unlock Compose library.
- * The knob snaps back whenever `loading` returns to false, so a failed purchase can be retried.
+ * A slide-to-confirm control built on Reanimated and Gesture Handler: the drag and the knob run
+ * on the UI thread. Only `idle` is draggable; the other states lock the knob at the end of the
+ * track and show their indicator, and returning to `idle` springs it back.
  */
-export function SlideToUnlock({ label, loadingLabel, loading, onComplete }: Props) {
-  const [trackWidth, setTrackWidth] = useState(0);
-  const [offset] = useState(() => new Animated.Value(0));
-  const maxOffset = Math.max(0, trackWidth - KNOB_SIZE - TRACK_PADDING * 2);
+export function SlideToUnlock({ state, hintTexts, onSlideCompleted }: Props) {
+  const trackWidth = useSharedValue(0);
+  const offset = useSharedValue(0);
+  const idle = state === 'idle';
 
-  // The PanResponder is created once; its callbacks read the latest props through this ref.
-  const latest = useRef({ maxOffset, loading, onComplete });
-  useLayoutEffect(() => {
-    latest.current = { maxOffset, loading, onComplete };
-  });
-
-  // The initializer only builds closures; they read `latest` when a gesture fires, never during
-  // render, which the compiler cannot see through.
-  // eslint-disable-next-line react-hooks/refs
-  const [panResponder] = useState(() => {
-    const snapBack = () =>
-      Animated.spring(offset, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => !latest.current.loading,
-      onMoveShouldSetPanResponder: () => !latest.current.loading,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderMove: (_, gesture) => {
-        offset.setValue(Math.min(Math.max(gesture.dx, 0), latest.current.maxOffset));
-      },
-      onPanResponderRelease: (_, gesture) => {
-        const { maxOffset: max, onComplete: complete } = latest.current;
-        if (max > 0 && gesture.dx >= max * COMPLETE_THRESHOLD) {
-          Animated.timing(offset, { toValue: max, duration: 120, useNativeDriver: true }).start();
-          complete();
-        } else {
-          snapBack();
-        }
-      },
-      onPanResponderTerminate: snapBack,
-    });
+  const pan = usePanGesture({
+    testID: 'slide-to-unlock',
+    enabled: idle,
+    // Horizontal only, so a vertical scroll that starts on the track is not captured.
+    activeOffsetX: [-8, 8],
+    failOffsetY: [-12, 12],
+    onUpdate: (event) => {
+      'worklet';
+      const max = Math.max(0, trackWidth.get() - KNOB_SIZE - TRACK_PADDING * 2);
+      offset.set(Math.min(Math.max(event.translationX, 0), max));
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const max = Math.max(0, trackWidth.get() - KNOB_SIZE - TRACK_PADDING * 2);
+      if (!event.canceled && max > 0 && offset.get() >= max * COMPLETE_THRESHOLD) {
+        offset.set(withTiming(max, { duration: 120 }));
+        scheduleOnRN(onSlideCompleted);
+      } else {
+        offset.set(withSpring(0, SPRING));
+      }
+    },
   });
 
   useEffect(() => {
-    if (!loading) {
-      Animated.spring(offset, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
-    }
-  }, [loading, offset]);
+    const max = Math.max(0, trackWidth.get() - KNOB_SIZE - TRACK_PADDING * 2);
+    offset.set(idle ? withSpring(0, SPRING) : withTiming(max, { duration: 160 }));
+  }, [idle, offset, trackWidth]);
 
-  const labelOpacity = offset.interpolate({
-    inputRange: [0, Math.max(1, maxOffset)],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
+  const trackStyle = useAnimatedStyle(() => {
+    const max = Math.max(1, trackWidth.get() - KNOB_SIZE - TRACK_PADDING * 2);
+    return {
+      backgroundColor:
+        state === 'error'
+          ? ERROR_COLOR
+          : interpolateColor(offset.get() / max, [0, 1], [TRACK_COLOR, PROGRESS_COLOR]),
+    };
+  });
+  const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
+  const labelStyle = useAnimatedStyle(() => {
+    const max = Math.max(1, trackWidth.get() - KNOB_SIZE - TRACK_PADDING * 2);
+    return {
+      opacity: idle ? interpolate(offset.get(), [0, max * 0.6], [1, 0], Extrapolation.CLAMP) : 1,
+    };
   });
 
+  const label = hintText(state, hintTexts);
+
   return (
-    <View
-      style={styles.track}
-      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+    <Animated.View
+      style={[styles.track, trackStyle]}
+      onLayout={(event) => {
+        trackWidth.set(event.nativeEvent.layout.width);
+      }}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={loading ? loadingLabel : label}
-      accessibilityState={{ busy: loading }}
-      onAccessibilityTap={() => {
-        if (!loading) onComplete();
+      accessibilityLabel={label}
+      accessibilityState={{ busy: state === 'loading', disabled: !idle }}
+      accessibilityActions={[{ name: 'activate', label: hintTexts.idle }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'activate' && idle) onSlideCompleted();
       }}
     >
-      <Animated.Text style={[styles.label, { opacity: loading ? 1 : labelOpacity }]}>
-        {loading ? loadingLabel : label}
-      </Animated.Text>
-      <Animated.View
-        style={[styles.knob, { transform: [{ translateX: offset }] }]}
-        {...panResponder.panHandlers}
-      >
-        {loading ? (
-          <ActivityIndicator color={fixedColors.absoluteBlack} />
-        ) : (
-          <MaterialIcons name="arrow-forward" size={24} color={fixedColors.absoluteBlack} />
-        )}
-      </Animated.View>
-    </View>
+      <Animated.Text style={[styles.label, labelStyle]}>{label}</Animated.Text>
+      <GestureDetector gesture={pan}>
+        <Animated.View style={[styles.knob, knobStyle]}>
+          <KnobIndicator state={state} />
+        </Animated.View>
+      </GestureDetector>
+    </Animated.View>
   );
+}
+
+function KnobIndicator({ state }: { state: SlideState }) {
+  if (state === 'loading') return <ActivityIndicator color={fixedColors.absoluteBlack} />;
+  const icon = state === 'success' ? 'check' : state === 'error' ? 'close' : 'arrow-forward';
+  return <MaterialIcons name={icon} size={24} color={fixedColors.absoluteBlack} />;
 }
 
 const styles = StyleSheet.create({
   track: {
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,
-    backgroundColor: '#111111',
     justifyContent: 'center',
     padding: TRACK_PADDING,
   },
   label: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: KNOB_SIZE + TRACK_PADDING,
+    right: KNOB_SIZE + TRACK_PADDING,
     textAlign: 'center',
     color: fixedColors.absoluteWhite,
     fontSize: 16,

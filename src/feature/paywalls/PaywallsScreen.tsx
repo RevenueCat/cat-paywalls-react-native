@@ -11,7 +11,11 @@ import {
   isPurchaseCancelled,
   purchase,
 } from '../../core/data/purchases';
-import { SlideToUnlock } from '../../core/designsystem/components/SlideToUnlock';
+import {
+  SlideToUnlock,
+  type HintTexts,
+  type SlideState,
+} from '../../core/designsystem/components/SlideToUnlock';
 import { CatProgress, MessageView } from '../../core/designsystem/components/StatusViews';
 import type { ScreenProps } from '../../core/navigation/routes';
 
@@ -20,6 +24,16 @@ type OfferingState =
   | { status: 'ready'; offering: PurchasesOffering }
   | { status: 'error'; message: string };
 
+const HINT_TEXTS: HintTexts = {
+  idle: 'Slide to subscribe',
+  loading: 'Please wait a second..',
+  success: 'Subscribed',
+  error: 'Purchase failed',
+};
+
+/** How long the success state stays on screen before the paywall closes. */
+const SUCCESS_DISPLAY_MS = 800;
+
 /**
  * The daily-limit paywall: the server-driven paywall embedded full screen, plus a custom
  * slide-to-subscribe control that buys the current offering's first package directly.
@@ -27,8 +41,9 @@ type OfferingState =
  */
 export function PaywallsScreen({ navigation }: ScreenProps<'Paywalls'>) {
   const [state, setState] = useState<OfferingState>({ status: 'loading' });
-  const [purchasing, setPurchasing] = useState(false);
+  const [slideState, setSlideState] = useState<SlideState>('idle');
   const closed = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Both the paywall and the slider can finish the flow; only the first one may pop the screen.
   const close = useCallback(() => {
@@ -45,6 +60,14 @@ export function PaywallsScreen({ navigation }: ScreenProps<'Paywalls'>) {
   }, []);
 
   useEffect(load, [load]);
+
+  // A pending close must not fire after the screen is gone, or it would pop the screen below.
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   const retryLoad = () => {
     setState({ status: 'loading' });
@@ -68,15 +91,22 @@ export function PaywallsScreen({ navigation }: ScreenProps<'Paywalls'>) {
   }
 
   const firstPackage = state.offering.availablePackages[0];
-  const onSlideComplete = async () => {
+  const onSlideCompleted = async () => {
     if (!firstPackage) return;
-    setPurchasing(true);
+    setSlideState('loading');
     try {
       await purchase(firstPackage);
-      close();
+      setSlideState('success');
+      closeTimer.current = setTimeout(close, SUCCESS_DISPLAY_MS);
     } catch (error) {
-      setPurchasing(false);
-      if (!isPurchaseCancelled(error)) Alert.alert('Purchase failed', errorMessage(error));
+      if (isPurchaseCancelled(error)) {
+        setSlideState('idle');
+        return;
+      }
+      setSlideState('error');
+      Alert.alert('Purchase failed', errorMessage(error), [
+        { text: 'OK', onPress: () => setSlideState('idle') },
+      ]);
     }
   };
 
@@ -94,10 +124,9 @@ export function PaywallsScreen({ navigation }: ScreenProps<'Paywalls'>) {
       {firstPackage && (
         <SafeAreaView edges={['bottom']} style={styles.slider} pointerEvents="box-none">
           <SlideToUnlock
-            label="Slide to subscribe"
-            loadingLabel="Please wait a second.."
-            loading={purchasing}
-            onComplete={() => void onSlideComplete()}
+            state={slideState}
+            hintTexts={HINT_TEXTS}
+            onSlideCompleted={() => void onSlideCompleted()}
           />
         </SafeAreaView>
       )}
