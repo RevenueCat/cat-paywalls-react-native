@@ -1,13 +1,15 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput } from 'react-native';
-import Purchases from 'react-native-purchases';
 import RevenueCatUI from 'react-native-purchases-ui';
 
 import {
   MISSING_API_KEY_MESSAGE,
   errorMessage,
+  fetchIsAnonymous,
   isPurchasesConfigured,
+  logInUser,
+  logOutUser,
 } from '../../core/data/purchases';
 import { HeaderIconButton } from '../../core/designsystem/components/HeaderIconButton';
 import {
@@ -28,7 +30,7 @@ export function AccountScreen({ navigation }: ScreenProps<'Account'>) {
 
   useEffect(() => {
     if (!isPurchasesConfigured()) return;
-    Purchases.isAnonymous().then(setIsAnonymous, (error) => {
+    fetchIsAnonymous().then(setIsAnonymous, (error) => {
       Alert.alert('Something went wrong', errorMessage(error));
       setIsAnonymous(true);
     });
@@ -37,8 +39,8 @@ export function AccountScreen({ navigation }: ScreenProps<'Account'>) {
   const logOut = useCallback(async () => {
     setBusy(true);
     try {
-      await Purchases.logOut();
-      setIsAnonymous(await Purchases.isAnonymous());
+      await logOutUser();
+      setIsAnonymous(await fetchIsAnonymous());
     } catch {
       Alert.alert('Logout failed. Please try again.');
     } finally {
@@ -63,8 +65,8 @@ export function AccountScreen({ navigation }: ScreenProps<'Account'>) {
     if (!trimmed) return;
     setBusy(true);
     try {
-      await Purchases.logIn(trimmed);
-      setIsAnonymous(await Purchases.isAnonymous());
+      await logInUser(trimmed);
+      setIsAnonymous(await fetchIsAnonymous());
       setUserId('');
     } catch {
       Alert.alert('Login failed. Please try again.');

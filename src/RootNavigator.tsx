@@ -1,13 +1,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { AccountScreen } from '../../feature/account/AccountScreen';
-import { ArticleScreen } from '../../feature/article/ArticleScreen';
-import { BookmarksScreen } from '../../feature/bookmarks/BookmarksScreen';
-import { HomeScreen } from '../../feature/home/HomeScreen';
-import { PaywallsScreen } from '../../feature/paywalls/PaywallsScreen';
-import { SubscriptionManagementScreen } from '../../feature/subscriptions/SubscriptionManagementScreen';
-import { fixedColors, useCatColors } from '../designsystem/theme';
-import type { RootStackParamList } from './routes';
+import { AccountScreen } from './feature/account/AccountScreen';
+import { ArticleScreen } from './feature/article/ArticleScreen';
+import { BookmarksScreen } from './feature/bookmarks/BookmarksScreen';
+import { HomeScreen } from './feature/home/HomeScreen';
+import { PaywallsScreen } from './feature/paywalls/PaywallsScreen';
+import { SubscriptionManagementScreen } from './feature/subscriptions/SubscriptionManagementScreen';
+import { fixedColors, useCatColors } from './core/designsystem/theme';
+import type { RootStackParamList } from './core/navigation/routes';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

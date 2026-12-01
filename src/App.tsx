@@ -8,7 +8,7 @@ import { EntitlementProvider } from './core/data/EntitlementProvider';
 import { configurePurchases } from './core/data/purchases';
 import { ReadingTrackerProvider } from './core/data/ReadingTrackerProvider';
 import { useNavigationTheme } from './core/designsystem/theme';
-import { RootNavigator } from './core/navigation/RootNavigator';
+import { RootNavigator } from './RootNavigator';
 
 // Configure RevenueCat once, before any screen reads entitlements.
 configurePurchases();
