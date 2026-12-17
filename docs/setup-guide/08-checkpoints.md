@@ -12,7 +12,7 @@ Readers with `premium` pass straight through both.
 ## Before you start
 
 - Your project is enrolled in the Targeting by Checkpoint beta, on a Pro or Enterprise plan. When it is, the sidebar shows **Flows and Paywalls** where it used to show **Paywalls**, and the paywall editor lists offerings that already have a paywall under **Paywall attached**. If you still see **Paywalls**, or the offering picker says "No Offering without a paywall available for selection", the project is not enrolled yet: ask your RevenueCat contact to enroll it.
-- The app uses `react-native-purchases-ui` 11.1.1 or later on version 11 (12.3.0 or later on version 12). This sample pins `11.1.1` for both `react-native-purchases` and `react-native-purchases-ui` in `package.json`.
+- The Checkpoints docs list `react-native-purchases-ui` 12.3.0 or later, in a development build. This sample pins `11.1.1` for both `react-native-purchases` and `react-native-purchases-ui` in `package.json` because version 12 can't be built with Expo SDK 58 yet; see [Why `react-native-purchases` 11](../../README.md#-why-react-native-purchases-11). Its checkpoints, including hard paywalls, were tested on iOS and Android with 11.1.1.
 - You run a development build. Checkpoints need the native modules, so they do not run in Expo Go.
 - You finished chapters 1 to 4: the `premium` entitlement, a default offering, and a published paywall.
 
