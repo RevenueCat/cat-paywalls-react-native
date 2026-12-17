@@ -141,7 +141,9 @@ Checkpoints need a [development build](https://docs.expo.dev/develop/development
 
 ## 📦 Why `react-native-purchases` 11
 
-`react-native-purchases` 12 installs on iOS only through Swift Package Manager, and Expo's Swift Package Manager support requires every native dependency to ship a `Package.swift`. `react-native-screens`, which every React Navigation stack depends on, does not yet, so an Expo prebuild with `experiments.swiftPackageManager` fails. RevenueCat's README recommends version 11 for exactly this case, and it installs through CocoaPods. The sample needs 11.1.1: its bundled purchases-ios 5.105.0 enforces hard paywalls at checkpoints, and 11.1.0's purchases-ios 5.103.2 does not. Both bundle purchases-android 11.4.3, which does. Move to 12 once `react-native-screens` supports Swift Package Manager.
+`react-native-purchases` 12 installs on iOS only through Swift Package Manager. With Expo SDK 58, a prebuild with `experiments.swiftPackageManager` still fails: `react-native-screens` now ships a `Package.swift`, but `expo-dev-client` and some of Expo's own packages cannot be built through Swift Package Manager yet (checked in December 2026). RevenueCat's README recommends version 11 when a native dependency still needs CocoaPods, and version 11 installs through CocoaPods.
+
+The Checkpoints docs list `react-native-purchases-ui` 12.3.0 as the minimum. This sample stays on 11.1.1, which already includes the checkpoint API: its bundled purchases-ios 5.105.0 and purchases-android 11.4.3 enforce hard paywalls at checkpoints (11.1.0's purchases-ios 5.103.2 does not), and the sample's checkpoints were tested on iOS and Android with it. Move to 12.3 or later once Expo's Swift Package Manager support covers these packages.
 
 ## 🏛️ Architecture
 
