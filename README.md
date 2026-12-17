@@ -126,10 +126,10 @@ To set one up in the RevenueCat dashboard:
 
 A checkpoint is a named moment in the app. The app calls `RevenueCatUI.checkpoint()` there, Targeting rules in the dashboard decide which Flow to show first, and the app continues once the checkpoint passes. The wiring lives in [`useCheckpoints`](src/feature/paywalls/useCheckpoints.ts), and the names in [`checkpoints.ts`](src/core/model/checkpoints.ts).
 
-| Checkpoint        | When                                                                              | Then                                              |
-| ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `article_opened`  | A reader taps an article on Home, except a premium-only article without `premium` | Opens the article                                 |
-| `bookmark_tapped` | A reader taps a bookmark, on Home or in an article                                | Toggles the bookmark, only if `premium` is active |
+| Checkpoint        | When                                                                              | Then                                               |
+| ----------------- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `article_opened`  | A reader taps an article on Home, except a premium-only article without `premium` | Opens the article, if Home is still focused        |
+| `bookmark_tapped` | A reader taps a bookmark, on Home or in an article                                | Sets the tapped state, only if `premium` is active |
 
 `article_opened` sends the boolean custom variable `daily_limit_reached`, true once today's free reads reach 3. Rules compare number variables only for equality, so the app keeps the threshold and the dashboard decides what to show at the limit. `bookmark_tapped` re-checks `premium` itself, so bookmarks stay a premium feature whatever the dashboard serves.
 
