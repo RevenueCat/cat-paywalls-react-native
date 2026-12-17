@@ -14,13 +14,19 @@ import { loadBookmarks, saveBookmarks } from './storage';
 type BookmarksState = {
   bookmarkedTitles: ReadonlySet<string>;
   isBookmarked: (title: string) => boolean;
-  toggleBookmark: (title: string) => Promise<void>;
+  /** Idempotent, so a repeated call cannot undo the first. */
+  setBookmarked: (title: string, bookmarked: boolean) => Promise<void>;
 };
 
 const BookmarksContext = createContext<BookmarksState | null>(null);
 
-export function toggleTitle(titles: readonly string[], title: string): string[] {
-  return titles.includes(title) ? titles.filter((t) => t !== title) : [...titles, title];
+export function withBookmark(
+  titles: readonly string[],
+  title: string,
+  bookmarked: boolean,
+): string[] {
+  if (titles.includes(title) === bookmarked) return [...titles];
+  return bookmarked ? [...titles, title] : titles.filter((t) => t !== title);
 }
 
 export function BookmarksProvider({ children }: { children: ReactNode }) {
@@ -39,9 +45,9 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
     void initialLoad.then(setTitles);
   }, [initialLoad]);
 
-  const toggleBookmark = useCallback((title: string) => {
+  const setBookmarked = useCallback((title: string, bookmarked: boolean) => {
     const next = pending.current.then(async (current) => {
-      const updated = toggleTitle(current, title);
+      const updated = withBookmark(current, title, bookmarked);
       try {
         await saveBookmarks(updated);
         return updated;
@@ -59,9 +65,9 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
     return {
       bookmarkedTitles,
       isBookmarked: (title: string) => bookmarkedTitles.has(title),
-      toggleBookmark,
+      setBookmarked,
     };
-  }, [titles, toggleBookmark]);
+  }, [titles, setBookmarked]);
   return <BookmarksContext.Provider value={value}>{children}</BookmarksContext.Provider>;
 }
 

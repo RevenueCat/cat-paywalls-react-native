@@ -43,13 +43,13 @@ async function renderReading() {
 
 it('keeps existing bookmarks when one save fails', async () => {
   const api = await renderBookmarks();
-  await act(() => api.current!.toggleBookmark('A'));
-  await act(() => api.current!.toggleBookmark('B'));
+  await act(() => api.current!.setBookmarked('A', true));
+  await act(() => api.current!.setBookmarked('B', true));
   jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('disk full'));
-  await act(() => api.current!.toggleBookmark('C'));
+  await act(() => api.current!.setBookmarked('C', true));
   expect([...api.current!.bookmarkedTitles]).toEqual(['A', 'B']);
 
-  await act(() => api.current!.toggleBookmark('D'));
+  await act(() => api.current!.setBookmarked('D', true));
   expect(JSON.parse((await AsyncStorage.getItem('bookmarked_articles'))!)).toEqual(['A', 'B', 'D']);
 });
 

@@ -11,6 +11,7 @@ import { PrimaryButton } from '../../core/designsystem/components/StatusViews';
 import { useCatColors } from '../../core/designsystem/theme';
 import { DAILY_FREE_ARTICLE_LIMIT } from '../../core/model/articleAccess';
 import type { ScreenProps } from '../../core/navigation/routes';
+import { useCheckpoints } from '../paywalls/useCheckpoints';
 import { PromoSheet } from './PromoSheet';
 
 export function ArticleScreen({ navigation, route }: ScreenProps<'Article'>) {
@@ -18,7 +19,8 @@ export function ArticleScreen({ navigation, route }: ScreenProps<'Article'>) {
   const colors = useCatColors();
   const { isPremium, isReady } = useEntitlement();
   const { todayReadCount, recordRead } = useReadingTracker();
-  const { isBookmarked, toggleBookmark } = useBookmarks();
+  const { isBookmarked } = useBookmarks();
+  const { toggleBookmark } = useCheckpoints();
   const [promoVisible, setPromoVisible] = useState(false);
   const recorded = useRef(false);
   const bookmarked = isBookmarked(article.title);
@@ -30,15 +32,11 @@ export function ArticleScreen({ navigation, route }: ScreenProps<'Article'>) {
         <HeaderIconButton
           icon={bookmarked ? 'bookmark' : 'bookmark-border'}
           label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
-          onPress={() => {
-            // Bookmarking is a premium feature.
-            if (isPremium) void toggleBookmark(article.title);
-            else navigation.push('Paywalls');
-          }}
+          onPress={() => toggleBookmark(article.title)}
         />
       ),
     });
-  }, [navigation, article.title, bookmarked, isPremium, toggleBookmark]);
+  }, [navigation, article.title, bookmarked, toggleBookmark]);
 
   // Wait for the entitlement so a subscriber's read never counts against a quota they do not have.
   useEffect(() => {

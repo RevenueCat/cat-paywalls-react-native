@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { toggleTitle } from '../BookmarksProvider';
+import { withBookmark } from '../BookmarksProvider';
 import {
   STORAGE_KEYS,
   loadBookmarks,
@@ -41,9 +41,14 @@ describe('bookmarks', () => {
     expect(await loadBookmarks()).toEqual(['Effective Kotlin']);
   });
 
-  it('toggles a title on and off', () => {
-    expect(toggleTitle(['a'], 'b')).toEqual(['a', 'b']);
-    expect(toggleTitle(['a', 'b'], 'a')).toEqual(['b']);
+  it('sets a title on and off', () => {
+    expect(withBookmark(['a'], 'b', true)).toEqual(['a', 'b']);
+    expect(withBookmark(['a', 'b'], 'a', false)).toEqual(['b']);
+  });
+
+  it('changes nothing when the title already has that state', () => {
+    expect(withBookmark(['a', 'b'], 'a', true)).toEqual(['a', 'b']);
+    expect(withBookmark(['a'], 'b', false)).toEqual(['a']);
   });
 });
 

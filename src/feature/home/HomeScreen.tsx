@@ -15,16 +15,18 @@ import {
   MessageView,
 } from '../../core/designsystem/components/StatusViews';
 import type { Article } from '../../core/model/article';
-import { resolveArticleAccess } from '../../core/model/articleAccess';
+import { resolveHomeArticleRoute } from '../../core/model/articleAccess';
 import type { ScreenProps } from '../../core/navigation/routes';
+import { useCheckpoints } from '../paywalls/useCheckpoints';
 import { usePremiumArticlePaywall } from '../paywalls/usePremiumArticlePaywall';
 
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { state, reload } = useArticles();
   const { isPremium, isReady } = useEntitlement();
   const { todayReadCount } = useReadingTracker();
-  const { isBookmarked, toggleBookmark } = useBookmarks();
+  const { isBookmarked } = useBookmarks();
   const openPremiumPaywall = usePremiumArticlePaywall();
+  const checkpoints = useCheckpoints();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -51,23 +53,9 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   }, [navigation]);
 
   const onArticlePress = (article: Article) => {
-    switch (resolveArticleAccess(article, isPremium, todayReadCount)) {
-      case 'open':
-        navigation.push('Article', { article });
-        break;
-      case 'premiumPaywall':
-        void openPremiumPaywall(article);
-        break;
-      case 'dailyLimitPaywall':
-        navigation.push('Paywalls');
-        break;
-    }
-  };
-
-  // Bookmarking is a premium feature.
-  const onToggleBookmark = (article: Article) => {
-    if (isPremium) void toggleBookmark(article.title);
-    else navigation.push('Paywalls');
+    const route = resolveHomeArticleRoute(article, isPremium, todayReadCount);
+    if (route.kind === 'premiumPaywall') void openPremiumPaywall(article);
+    else checkpoints.openArticle(article, route.dailyLimitReached);
   };
 
   return (
@@ -95,7 +83,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
               locked={!isPremium}
               bookmarked={isBookmarked(item.title)}
               onPress={() => onArticlePress(item)}
-              onToggleBookmark={() => onToggleBookmark(item)}
+              onToggleBookmark={() => checkpoints.toggleBookmark(item.title)}
             />
           )}
         />
